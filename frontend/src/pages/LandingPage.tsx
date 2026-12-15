@@ -61,6 +61,17 @@ export function LandingPage() {
 
   return (
     <div>
+      {/* Official DK Running Club Banner */}
+      <section className="bg-[#93addb] border-b border-blue-900/20">
+        <div className="max-w-7xl mx-auto">
+          <img
+            src="/images/dk-club-banner.jpg"
+            alt="Dudley Kingswinford Running Club runners in the iconic blue hoops"
+            className="w-full h-auto block object-cover"
+          />
+        </div>
+      </section>
+
       {/* Hero Section — DK Blue Hoops */}
       <section className="relative overflow-hidden bg-slate-950 text-white">
         <div
