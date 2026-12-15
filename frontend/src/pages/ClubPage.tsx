@@ -154,10 +154,15 @@ export function ClubPage() {
         <div className="space-y-2">
           <h2 className="text-2xl font-extrabold">Contact DK Running Club</h2>
           <div className="flex flex-wrap gap-x-6 gap-y-2 text-sm text-blue-100">
-            <span className="inline-flex items-center gap-2">
+            <a
+              href="https://www.google.com/maps/search/?api=1&query=Dudley+Kingswinford+Rugby+Club,+Swindon+Road,+Wall+Heath,+DY6+0AW"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="inline-flex items-center gap-2 hover:text-white underline underline-offset-2"
+            >
               <MapPin className="w-4 h-4 text-sky-300" />
               Dudley Kingswinford Rugby Club, Swindon Road, Wall Heath DY6 0AW
-            </span>
+            </a>
             <a
               href="mailto:dkrunning@mail.com"
               className="inline-flex items-center gap-2 hover:text-white underline underline-offset-2"

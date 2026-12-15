@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { X } from 'lucide-react';
 import type { EventCategory, EventInput, PublicEvent } from '../types';
 
-const CATEGORIES: EventCategory[] = ['Road', 'Trail', 'Track', 'Race', 'Social'];
+const CATEGORIES: EventCategory[] = ['Road', 'Cross-Country'];
 
 interface EventModalProps {
   initial?: PublicEvent | null;

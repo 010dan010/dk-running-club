@@ -6,7 +6,7 @@ import { EventCard } from '../components/EventCard';
 import { useAuth } from '../context/AuthContext';
 import type { EventCategory, PublicEvent } from '../types';
 
-const CATEGORIES: Array<'All' | EventCategory> = ['All', 'Road', 'Trail', 'Track', 'Race', 'Social'];
+const CATEGORIES: Array<'All' | EventCategory> = ['All', 'Road', 'Cross-Country'];
 
 export function EventsPage() {
   const { isApproved } = useAuth();

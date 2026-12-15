@@ -370,7 +370,7 @@ function createSeedData(): LocalStoreData {
         location: 'The Dell Stadium, Brierley Hill',
         meetingPoint: 'Trackside Warm-Up Area',
         distance: '5K',
-        category: 'Track',
+        category: 'Cross-Country',
         description:
           'Coached summer track session suitable for every pace. Structured warm-up drills, timed intervals, and cool-down. Free for all DK Running Club members.',
         maxParticipants: 40,
@@ -385,7 +385,7 @@ function createSeedData(): LocalStoreData {
         location: 'DK Rugby Club, Wall Heath DY6 0AW',
         meetingPoint: 'Heathbrook Race HQ',
         distance: '10K',
-        category: 'Race',
+        category: 'Road',
         description:
           'The largest mid-week 10K in the Midlands! Chip-timed on closed, quiet, undulating country roads around Greensforge and Enville. Age group awards M/F 40–70.',
         maxParticipants: 100,
@@ -400,7 +400,7 @@ function createSeedData(): LocalStoreData {
         location: 'DK Rugby Club, Wall Heath DY6 0AW',
         meetingPoint: 'Clubhouse Terrace',
         distance: '5K',
-        category: 'Race',
+        category: 'Road',
         description:
           'Annual charity 5K in memory of Gavin Tipper with proceeds going to Action Heart, celebrating the graduation of our DK Beginners course.',
         maxParticipants: 80,
@@ -415,7 +415,7 @@ function createSeedData(): LocalStoreData {
         location: 'DK Rugby Club, Wall Heath DY6 0AW',
         meetingPoint: 'Main Clubhouse Bar',
         distance: '5 miles',
-        category: 'Social',
+        category: 'Cross-Country',
         description:
           'Everyone mixes together on a pre-selected route hosted by this month’s run group, followed by cobs and drinks back in the DK clubhouse.',
         maxParticipants: 75,

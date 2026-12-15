@@ -39,7 +39,16 @@ export function App() {
                 <span className="font-semibold text-slate-800">
                   Dudley Kingswinford Running Club (DK Running Club)
                 </span>{' '}
-                — Heathbrook, Swindon Road, Wall Heath DY6 0AW •{' '}
+                —{' '}
+                <a
+                  href="https://www.google.com/maps/search/?api=1&query=Dudley+Kingswinford+Rugby+Club,+Swindon+Road,+Wall+Heath,+DY6+0AW"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="hover:text-blue-700 underline"
+                >
+                  Heathbrook, Swindon Road, Wall Heath DY6 0AW
+                </a>{' '}
+                •{' '}
                 <a href="mailto:dkrunning@mail.com" className="hover:text-blue-700 underline">
                   dkrunning@mail.com
                 </a>

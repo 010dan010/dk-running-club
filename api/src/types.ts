@@ -1,6 +1,6 @@
 export type RunnerStatus = 'pending' | 'approved' | 'declined';
 export type RunnerRole = 'member' | 'admin';
-export type EventCategory = 'Road' | 'Trail' | 'Track' | 'Social' | 'Race';
+export type EventCategory = 'Road' | 'Cross-Country';
 
 export interface RunnerProfile {
   email: string;

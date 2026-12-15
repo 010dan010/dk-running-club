@@ -6,7 +6,7 @@ import { requireAdmin } from '../lib/guards';
 import { errorResponse, jsonResponse, readJsonBody } from '../lib/http';
 import { getStorage } from '../lib/storage';
 
-const VALID_CATEGORIES: EventCategory[] = ['Road', 'Trail', 'Track', 'Social', 'Race'];
+const VALID_CATEGORIES: EventCategory[] = ['Road', 'Cross-Country'];
 
 export async function listEventsHandler(request: HttpRequest): Promise<HttpResponseInit> {
   const storage = getStorage();
