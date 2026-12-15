@@ -92,60 +92,70 @@ export function LandingPage() {
           }}
         />
         <div className="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-8 pb-16 lg:pt-10 lg:pb-20">
-          <div className="max-w-3xl">
-            <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-blue-500/20 border border-blue-400/30 text-sky-300 text-xs font-semibold tracking-wide uppercase mb-4">
-              Est. 1984 • Wall Heath, Kingswinford (DY6 0AW)
-            </div>
-            <h1 className="text-4xl sm:text-5xl lg:text-6xl font-extrabold tracking-tight leading-[1.08] mb-6">
-              Come and join{' '}
-              <span className="text-transparent bg-clip-text bg-gradient-to-r from-sky-300 to-blue-400">
-                the blue hoops.
-              </span>
-            </h1>
-            <p className="text-lg sm:text-xl text-slate-300 leading-relaxed mb-8 max-w-2xl">
-              Dudley Kingswinford Running Club is built around people — community, camaraderie, and
-              the joy of running together. Whether you&apos;re taking your first steps into running
-              or you&apos;re a seasoned athlete, our golden rule is simple:{' '}
-              <strong className="text-white">nobody gets left behind.</strong>
-            </p>
-            <div className="flex flex-wrap items-center gap-4">
-              <Link
-                to="/events"
-                className="inline-flex items-center gap-2 px-6 py-3.5 rounded-xl text-sm font-semibold bg-blue-600 text-white hover:bg-blue-500 shadow-lg shadow-blue-600/25 transition"
-              >
-                View All Club Events
-                <ArrowRight className="w-4 h-4" />
-              </Link>
-              {isApproved ? (
+          <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-10">
+            <div className="max-w-3xl">
+              <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-blue-500/20 border border-blue-400/30 text-sky-300 text-xs font-semibold tracking-wide uppercase mb-4">
+                Est. 1984 • Wall Heath, Kingswinford (DY6 0AW)
+              </div>
+              <h1 className="text-4xl sm:text-5xl lg:text-6xl font-extrabold tracking-tight leading-[1.08] mb-6">
+                Come and join{' '}
+                <span className="text-transparent bg-clip-text bg-gradient-to-r from-sky-300 to-blue-400">
+                  the blue hoops.
+                </span>
+              </h1>
+              <p className="text-lg sm:text-xl text-slate-300 leading-relaxed mb-8 max-w-2xl">
+                Dudley Kingswinford Running Club is built around people — community, camaraderie, and
+                the joy of running together. Whether you&apos;re taking your first steps into running
+                or you&apos;re a seasoned athlete, our golden rule is simple:{' '}
+                <strong className="text-white">nobody gets left behind.</strong>
+              </p>
+              <div className="flex flex-wrap items-center gap-4">
                 <Link
-                  to="/dashboard"
-                  className="inline-flex items-center gap-2 px-6 py-3.5 rounded-xl text-sm font-semibold bg-white/10 text-white border border-white/15 hover:bg-white/15 transition"
+                  to="/events"
+                  className="inline-flex items-center gap-2 px-6 py-3.5 rounded-xl text-sm font-semibold bg-blue-600 text-white hover:bg-blue-500 shadow-lg shadow-blue-600/25 transition"
                 >
-                  Go to My Runs
+                  View All Club Events
+                  <ArrowRight className="w-4 h-4" />
                 </Link>
-              ) : (
-                <Link
-                  to="/signin"
-                  className="inline-flex items-center gap-2 px-6 py-3.5 rounded-xl text-sm font-semibold bg-white/10 text-white border border-white/15 hover:bg-white/15 transition"
-                >
-                  Member Sign In / Request Access
-                </Link>
-              )}
+                {isApproved ? (
+                  <Link
+                    to="/dashboard"
+                    className="inline-flex items-center gap-2 px-6 py-3.5 rounded-xl text-sm font-semibold bg-white/10 text-white border border-white/15 hover:bg-white/15 transition"
+                  >
+                    Go to My Runs
+                  </Link>
+                ) : (
+                  <Link
+                    to="/signin"
+                    className="inline-flex items-center gap-2 px-6 py-3.5 rounded-xl text-sm font-semibold bg-white/10 text-white border border-white/15 hover:bg-white/15 transition"
+                  >
+                    Member Sign In / Request Access
+                  </Link>
+                )}
+              </div>
+
+              <div className="mt-10 pt-8 border-t border-white/10 grid grid-cols-1 sm:grid-cols-3 gap-4 text-sm text-slate-300">
+                <div className="flex items-center gap-2.5">
+                  <Clock className="w-4 h-4 text-sky-400 shrink-0" />
+                  <span>Tue &amp; Thu • 6pm &amp; 7pm groups</span>
+                </div>
+                <div className="flex items-center gap-2.5">
+                  <MapPin className="w-4 h-4 text-sky-400 shrink-0" />
+                  <span>DK Rugby Club, Wall Heath DY6 0AW</span>
+                </div>
+                <div className="flex items-center gap-2.5">
+                  <Award className="w-4 h-4 text-sky-400 shrink-0" />
+                  <span>England Athletics / UKA Affiliated</span>
+                </div>
+              </div>
             </div>
 
-            <div className="mt-10 pt-8 border-t border-white/10 grid grid-cols-1 sm:grid-cols-3 gap-4 text-sm text-slate-300">
-              <div className="flex items-center gap-2.5">
-                <Clock className="w-4 h-4 text-sky-400 shrink-0" />
-                <span>Tue &amp; Thu • 6pm &amp; 7pm groups</span>
-              </div>
-              <div className="flex items-center gap-2.5">
-                <MapPin className="w-4 h-4 text-sky-400 shrink-0" />
-                <span>DK Rugby Club, Wall Heath DY6 0AW</span>
-              </div>
-              <div className="flex items-center gap-2.5">
-                <Award className="w-4 h-4 text-sky-400 shrink-0" />
-                <span>England Athletics / UKA Affiliated</span>
-              </div>
+            <div className="shrink-0 flex justify-center lg:justify-end">
+              <img
+                src="/images/dk-logo.jpg"
+                alt="Dudley Kingswinford Running Club Logo"
+                className="w-44 h-44 sm:w-56 sm:h-56 lg:w-64 lg:h-64 rounded-3xl object-cover shadow-2xl ring-4 ring-white/15"
+              />
             </div>
           </div>
         </div>

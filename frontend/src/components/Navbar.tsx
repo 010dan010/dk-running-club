@@ -26,12 +26,11 @@ export function Navbar() {
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="h-16 flex items-center justify-between gap-4">
           <Link to="/" className="flex items-center gap-2.5 group shrink-0">
-            {/* Iconic DK Blue Hoops emblem */}
-            <div className="w-9 h-9 rounded-xl bg-blue-700 flex flex-col justify-evenly p-1.5 shadow-sm group-hover:scale-105 transition overflow-hidden">
-              <span className="h-1 w-full bg-white rounded-full" />
-              <span className="h-1 w-full bg-sky-300 rounded-full" />
-              <span className="h-1 w-full bg-white rounded-full" />
-            </div>
+            <img
+              src="/images/dk-logo.jpg"
+              alt="DK Running Club logo"
+              className="w-10 h-10 rounded-xl object-cover shadow-sm group-hover:scale-105 transition border border-blue-900/15"
+            />
             <div className="leading-tight">
               <span className="font-extrabold text-lg text-slate-900 tracking-tight block">
                 DK Running Club
