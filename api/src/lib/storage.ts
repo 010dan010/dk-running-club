@@ -37,6 +37,30 @@ function isAlreadyExists(err: unknown): boolean {
   return err instanceof RestError && err.statusCode === 409;
 }
 
+function parseCategories(entity: Record<string, unknown>): ClubEvent['categories'] {
+  const valid = new Set<string>([
+    'Cross-Country/Road Relay',
+    'Parkrun Series',
+    'Volunteering Series',
+    'Open Series',
+  ]);
+  if (typeof entity.categories === 'string' && entity.categories.trim()) {
+    try {
+      const arr = JSON.parse(entity.categories) as unknown[];
+      const filtered = arr.filter((v): v is ClubEvent['categories'][number] =>
+        typeof v === 'string' && valid.has(v)
+      );
+      if (filtered.length > 0) return filtered;
+    } catch {
+      // fall through
+    }
+  }
+  if (typeof entity.category === 'string' && valid.has(entity.category)) {
+    return [entity.category as ClubEvent['categories'][number]];
+  }
+  return ['Open Series'];
+}
+
 class AzureTableStorageRepository implements StorageRepository {
   private runnersTable: TableClient;
   private eventsTable: TableClient;
@@ -144,7 +168,8 @@ class AzureTableStorageRepository implements StorageRepository {
         location: String(entity.location || ''),
         meetingPoint: String(entity.meetingPoint || ''),
         distance: String(entity.distance || ''),
-        category: (entity.category as ClubEvent['category']) || 'Road',
+        categories: parseCategories(entity),
+        url: entity.url ? String(entity.url) : undefined,
         description: String(entity.description || ''),
         maxParticipants: Number(entity.maxParticipants || 30),
         createdBy: String(entity.createdBy || ''),
@@ -170,7 +195,8 @@ class AzureTableStorageRepository implements StorageRepository {
         location: String(entity.location || ''),
         meetingPoint: String(entity.meetingPoint || ''),
         distance: String(entity.distance || ''),
-        category: (entity.category as ClubEvent['category']) || 'Road',
+        categories: parseCategories(entity),
+        url: entity.url ? String(entity.url) : undefined,
         description: String(entity.description || ''),
         maxParticipants: Number(entity.maxParticipants || 30),
         createdBy: String(entity.createdBy || ''),
@@ -192,7 +218,8 @@ class AzureTableStorageRepository implements StorageRepository {
         location: event.location,
         meetingPoint: event.meetingPoint,
         distance: event.distance,
-        category: event.category,
+        categories: JSON.stringify(event.categories),
+        url: event.url || '',
         description: event.description,
         maxParticipants: event.maxParticipants,
         createdBy: event.createdBy,
@@ -355,7 +382,7 @@ function createSeedData(): LocalStoreData {
         location: 'DK Rugby Club, Swindon Road, Wall Heath DY6 0AW',
         meetingPoint: 'Clubhouse Car Park (Groups 6A–6D & 7A–7D)',
         distance: '4–8 miles',
-        category: 'Road',
+        categories: ['Open Series'],
         description:
           'Midweek paced group run led by qualified DK run leaders. Multiple pace groups from 8:00 to 12:30+ min/mile — nobody gets left behind. Bar open afterwards!',
         maxParticipants: 60,
@@ -363,16 +390,16 @@ function createSeedData(): LocalStoreData {
         createdAt: isoNow,
       },
       {
-        id: 'evt-dell-track',
-        title: 'DK Summer Track Session — The Dell Stadium',
+        id: 'evt-xc-league',
+        title: 'Birmingham & Midland Cross Country Fixture',
         date: addDays(9),
-        time: '18:30',
-        location: 'The Dell Stadium, Brierley Hill',
-        meetingPoint: 'Trackside Warm-Up Area',
-        distance: '5K',
-        category: 'Cross-Country',
+        time: '14:00',
+        location: 'Sutton Park, Birmingham',
+        meetingPoint: 'DK Blue Hoops Gazebo',
+        distance: '8K / 10K',
+        categories: ['Cross-Country/Road Relay'],
         description:
-          'Coached summer track session suitable for every pace. Structured warm-up drills, timed intervals, and cool-down. Free for all DK Running Club members.',
+          'Open to all UKA affiliated DK Running Club members. Spikes or trail shoes recommended.',
         maxParticipants: 40,
         createdBy: 'admin@dkrun.club',
         createdAt: isoNow,
@@ -385,39 +412,25 @@ function createSeedData(): LocalStoreData {
         location: 'DK Rugby Club, Wall Heath DY6 0AW',
         meetingPoint: 'Heathbrook Race HQ',
         distance: '10K',
-        category: 'Road',
+        categories: ['Open Series', 'Volunteering Series'],
+        url: 'https://dkrugby.rfu.club/running',
         description:
-          'The largest mid-week 10K in the Midlands! Chip-timed on closed, quiet, undulating country roads around Greensforge and Enville. Age group awards M/F 40–70.',
+          'The largest mid-week 10K in the Midlands! Chip-timed on closed, quiet, undulating country roads around Greensforge and Enville. Marshals also welcome.',
         maxParticipants: 100,
         createdBy: 'admin@dkrun.club',
         createdAt: isoNow,
       },
       {
-        id: 'evt-gavin-tipper-5k',
-        title: 'Gavin Tipper 5K & Beginners Graduation',
-        date: addDays(35),
-        time: '19:00',
-        location: 'DK Rugby Club, Wall Heath DY6 0AW',
-        meetingPoint: 'Clubhouse Terrace',
-        distance: '5K',
-        category: 'Road',
-        description:
-          'Annual charity 5K in memory of Gavin Tipper with proceeds going to Action Heart, celebrating the graduation of our DK Beginners course.',
-        maxParticipants: 80,
-        createdBy: 'admin@dkrun.club',
-        createdAt: isoNow,
-      },
-      {
-        id: 'evt-monthly-social-run',
-        title: 'Monthly Whole-Club Run & Cob Night',
+        id: 'evt-parkrun-tour',
+        title: 'Monthly Club Parkrun Takeover',
         date: addDays(14),
-        time: '19:00',
-        location: 'DK Rugby Club, Wall Heath DY6 0AW',
-        meetingPoint: 'Main Clubhouse Bar',
-        distance: '5 miles',
-        category: 'Cross-Country',
+        time: '09:00',
+        location: 'Himley Hall Parkrun',
+        meetingPoint: 'Start Line by the Hall',
+        distance: '5K',
+        categories: ['Parkrun Series', 'Volunteering Series'],
         description:
-          'Everyone mixes together on a pre-selected route hosted by this month’s run group, followed by cobs and drinks back in the DK clubhouse.',
+          'Monthly DK Grand Prix parkrun fixture — run or volunteer to earn club points!',
         maxParticipants: 75,
         createdBy: 'admin@dkrun.club',
         createdAt: isoNow,

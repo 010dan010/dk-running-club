@@ -1,29 +1,57 @@
 import type { HttpRequest, HttpResponseInit } from '@azure/functions';
 import * as crypto from 'node:crypto';
-import type { ClubEvent, EventCategory, PublicEvent } from '../types';
+import type { ClubEvent, EventAttendeeName, EventCategory, PublicEvent } from '../types';
 import { getAuthPrincipal, normalizeEmail } from '../lib/auth';
-import { requireAdmin } from '../lib/guards';
+import { ensureRunnerForPrincipal, requireAdmin } from '../lib/guards';
 import { errorResponse, jsonResponse, readJsonBody } from '../lib/http';
 import { getStorage } from '../lib/storage';
 
-const VALID_CATEGORIES: EventCategory[] = ['Road', 'Cross-Country'];
+export const VALID_CATEGORIES: EventCategory[] = [
+  'Cross-Country/Road Relay',
+  'Parkrun Series',
+  'Volunteering Series',
+  'Open Series',
+];
+
+function normalizeUrl(raw?: string): string | undefined {
+  const trimmed = (raw ?? '').trim();
+  if (!trimmed) return undefined;
+  if (/^https?:\/\//i.test(trimmed)) return trimmed;
+  return `https://${trimmed}`;
+}
 
 export async function listEventsHandler(request: HttpRequest): Promise<HttpResponseInit> {
   const storage = getStorage();
   const principal = getAuthPrincipal(request);
-  const [events, registrations] = await Promise.all([
+  const runner = principal ? await ensureRunnerForPrincipal(principal) : null;
+  const isApproved = Boolean(runner && runner.status === 'approved');
+
+  const [events, registrations, runners] = await Promise.all([
     storage.listEvents(),
     storage.listRegistrations(),
+    isApproved ? storage.listRunners() : Promise.resolve([]),
   ]);
 
+  const runnerMap = new Map(runners.map((r) => [normalizeEmail(r.email), r]));
   const counts = new Map<string, number>();
   const myEvents = new Set<string>();
+  const attendeesByEvent = new Map<string, EventAttendeeName[]>();
   const userEmail = principal ? normalizeEmail(principal.email) : null;
 
   for (const reg of registrations) {
     counts.set(reg.eventId, (counts.get(reg.eventId) || 0) + 1);
-    if (userEmail && normalizeEmail(reg.email) === userEmail) {
+    const regEmail = normalizeEmail(reg.email);
+    if (userEmail && regEmail === userEmail) {
       myEvents.add(reg.eventId);
+    }
+    if (isApproved) {
+      const profile = runnerMap.get(regEmail);
+      const list = attendeesByEvent.get(reg.eventId) || [];
+      list.push({
+        firstName: profile?.firstName || 'Club',
+        lastName: profile?.lastName || 'Runner',
+      });
+      attendeesByEvent.set(reg.eventId, list);
     }
   }
 
@@ -31,6 +59,7 @@ export async function listEventsHandler(request: HttpRequest): Promise<HttpRespo
     ...evt,
     registeredCount: counts.get(evt.id) || 0,
     isRegistered: myEvents.has(evt.id),
+    ...(isApproved ? { attendees: attendeesByEvent.get(evt.id) || [] } : {}),
   }));
 
   return jsonResponse({ events: publicEvents });
@@ -43,7 +72,8 @@ interface EventPayload {
   location?: string;
   meetingPoint?: string;
   distance?: string;
-  category?: string;
+  categories?: string[];
+  url?: string;
   description?: string;
   maxParticipants?: number;
 }
@@ -56,8 +86,13 @@ function validateEventPayload(body: EventPayload): string | null {
   if (!body.time?.trim()) return 'Event start time is required.';
   if (!body.location?.trim()) return 'Event location is required.';
   if (!body.distance?.trim()) return 'Event distance is required.';
-  if (body.category && !VALID_CATEGORIES.includes(body.category as EventCategory)) {
-    return `Category must be one of: ${VALID_CATEGORIES.join(', ')}.`;
+  if (!Array.isArray(body.categories) || body.categories.length === 0) {
+    return 'Select at least one event category.';
+  }
+  for (const cat of body.categories) {
+    if (!VALID_CATEGORIES.includes(cat as EventCategory)) {
+      return `Invalid category "${cat}". Must be one of: ${VALID_CATEGORIES.join(', ')}.`;
+    }
   }
   if (
     body.maxParticipants !== undefined &&
@@ -78,6 +113,7 @@ export async function createEventHandler(request: HttpRequest): Promise<HttpResp
   const validationError = validateEventPayload(body);
   if (validationError) return errorResponse(validationError, 400);
 
+  const categories = Array.from(new Set(body.categories as EventCategory[]));
   const event: ClubEvent = {
     id: `evt-${crypto.randomUUID().slice(0, 8)}`,
     title: body.title!.trim(),
@@ -86,7 +122,8 @@ export async function createEventHandler(request: HttpRequest): Promise<HttpResp
     location: body.location!.trim(),
     meetingPoint: (body.meetingPoint ?? '').trim(),
     distance: body.distance!.trim(),
-    category: (body.category as EventCategory) || 'Road',
+    categories,
+    url: normalizeUrl(body.url),
     description: (body.description ?? '').trim(),
     maxParticipants: Math.max(1, Number(body.maxParticipants) || 30),
     createdBy: auth.runner.email,
@@ -94,7 +131,10 @@ export async function createEventHandler(request: HttpRequest): Promise<HttpResp
   };
 
   await getStorage().upsertEvent(event);
-  return jsonResponse({ event: { ...event, registeredCount: 0, isRegistered: false } }, 201);
+  return jsonResponse(
+    { event: { ...event, registeredCount: 0, isRegistered: false, attendees: [] } },
+    201
+  );
 }
 
 export async function updateEventHandler(request: HttpRequest): Promise<HttpResponseInit> {
@@ -118,7 +158,8 @@ export async function updateEventHandler(request: HttpRequest): Promise<HttpResp
     location: body.location ?? existing.location,
     meetingPoint: body.meetingPoint ?? existing.meetingPoint,
     distance: body.distance ?? existing.distance,
-    category: body.category ?? existing.category,
+    categories: body.categories ?? existing.categories,
+    url: body.url !== undefined ? body.url : existing.url,
     description: body.description ?? existing.description,
     maxParticipants: body.maxParticipants ?? existing.maxParticipants,
   };
@@ -134,18 +175,29 @@ export async function updateEventHandler(request: HttpRequest): Promise<HttpResp
     location: merged.location!.trim(),
     meetingPoint: (merged.meetingPoint ?? '').trim(),
     distance: merged.distance!.trim(),
-    category: (merged.category as EventCategory) || existing.category,
+    categories: Array.from(new Set(merged.categories as EventCategory[])),
+    url: normalizeUrl(merged.url),
     description: (merged.description ?? '').trim(),
     maxParticipants: Math.max(1, Number(merged.maxParticipants) || existing.maxParticipants),
   };
 
   await storage.upsertEvent(updated);
-  const regs = await storage.listRegistrationsForEvent(id);
+  const [regs, runners] = await Promise.all([
+    storage.listRegistrationsForEvent(id),
+    storage.listRunners(),
+  ]);
+  const runnerMap = new Map(runners.map((r) => [normalizeEmail(r.email), r]));
+  const attendees: EventAttendeeName[] = regs.map((r) => {
+    const p = runnerMap.get(normalizeEmail(r.email));
+    return { firstName: p?.firstName || 'Club', lastName: p?.lastName || 'Runner' };
+  });
+
   return jsonResponse({
     event: {
       ...updated,
       registeredCount: regs.length,
       isRegistered: regs.some((r) => normalizeEmail(r.email) === auth.runner.email),
+      attendees,
     },
   });
 }

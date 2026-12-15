@@ -1,4 +1,5 @@
 import type {
+  EventAttendeeName,
   EventInput,
   EventRosterEntry,
   MeResponse,
@@ -113,13 +114,13 @@ export const api = {
     }),
 
   registerForEvent: (id: string) =>
-    apiFetch<{ registered: boolean; registeredCount: number }>(
+    apiFetch<{ registered: boolean; registeredCount: number; attendees?: EventAttendeeName[] }>(
       `/api/events/${encodeURIComponent(id)}/register`,
       { method: 'POST' }
     ),
 
   unregisterFromEvent: (id: string) =>
-    apiFetch<{ registered: boolean; registeredCount: number }>(
+    apiFetch<{ registered: boolean; registeredCount: number; attendees?: EventAttendeeName[] }>(
       `/api/events/${encodeURIComponent(id)}/register`,
       { method: 'DELETE' }
     ),
@@ -129,22 +130,22 @@ export const api = {
       `/api/events/${encodeURIComponent(id)}/registrations`
     ),
 
-  listMembers: () => apiFetch<{ members: RunnerProfile[] }>('/api/admin/members'),
+  listMembers: () => apiFetch<{ members: RunnerProfile[] }>('/api/members'),
 
   admitMember: (email: string) =>
-    apiFetch<{ member: RunnerProfile }>('/api/admin/members/admit', {
+    apiFetch<{ member: RunnerProfile }>('/api/members/admit', {
       method: 'POST',
       body: JSON.stringify({ email }),
     }),
 
   declineMember: (email: string) =>
-    apiFetch<{ member: RunnerProfile }>('/api/admin/members/decline', {
+    apiFetch<{ member: RunnerProfile }>('/api/members/decline', {
       method: 'POST',
       body: JSON.stringify({ email }),
     }),
 
   setMemberRole: (email: string, role: RunnerRole) =>
-    apiFetch<{ member: RunnerProfile }>('/api/admin/members/role', {
+    apiFetch<{ member: RunnerProfile }>('/api/members/role', {
       method: 'POST',
       body: JSON.stringify({ email, role }),
     }),

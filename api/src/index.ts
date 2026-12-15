@@ -80,27 +80,27 @@ app.http('eventRegistrationsList', {
 app.http('adminMembersList', {
   methods: ['GET'],
   authLevel: 'anonymous',
-  route: 'admin/members',
+  route: 'members',
   handler: listMembersHandler,
 });
 
 app.http('adminMemberAdmit', {
   methods: ['POST'],
   authLevel: 'anonymous',
-  route: 'admin/members/admit',
+  route: 'members/admit',
   handler: admitMemberHandler,
 });
 
 app.http('adminMemberDecline', {
   methods: ['POST'],
   authLevel: 'anonymous',
-  route: 'admin/members/decline',
+  route: 'members/decline',
   handler: declineMemberHandler,
 });
 
 app.http('adminMemberRole', {
   methods: ['POST'],
   authLevel: 'anonymous',
-  route: 'admin/members/role',
+  route: 'members/role',
   handler: setMemberRoleHandler,
 });

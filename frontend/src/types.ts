@@ -1,6 +1,17 @@
 export type RunnerStatus = 'pending' | 'approved' | 'declined';
 export type RunnerRole = 'member' | 'admin';
-export type EventCategory = 'Road' | 'Cross-Country';
+export type EventCategory =
+  | 'Cross-Country/Road Relay'
+  | 'Parkrun Series'
+  | 'Volunteering Series'
+  | 'Open Series';
+
+export const EVENT_CATEGORIES: EventCategory[] = [
+  'Cross-Country/Road Relay',
+  'Parkrun Series',
+  'Volunteering Series',
+  'Open Series',
+];
 
 export interface RunnerProfile {
   email: string;
@@ -27,6 +38,11 @@ export interface MeResponse {
   profile: RunnerProfile | null;
 }
 
+export interface EventAttendeeName {
+  firstName: string;
+  lastName: string;
+}
+
 export interface PublicEvent {
   id: string;
   title: string;
@@ -35,13 +51,15 @@ export interface PublicEvent {
   location: string;
   meetingPoint: string;
   distance: string;
-  category: EventCategory;
+  categories: EventCategory[];
+  url?: string;
   description: string;
   maxParticipants: number;
   createdBy: string;
   createdAt: string;
   registeredCount: number;
   isRegistered: boolean;
+  attendees?: EventAttendeeName[];
 }
 
 export interface EventRosterEntry {
@@ -60,7 +78,8 @@ export interface EventInput {
   location: string;
   meetingPoint: string;
   distance: string;
-  category: EventCategory;
+  categories: EventCategory[];
+  url?: string;
   description: string;
   maxParticipants: number;
 }

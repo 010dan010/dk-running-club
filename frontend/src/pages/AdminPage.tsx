@@ -335,7 +335,7 @@ export function AdminPage() {
                     <td className="py-4 px-5">
                       <div className="font-bold text-slate-900">{evt.title}</div>
                       <div className="text-xs text-slate-500">
-                        {evt.category} • {evt.distance}
+                        {(evt.categories || []).join(', ')} • {evt.distance}
                       </div>
                     </td>
                     <td className="py-4 px-5 text-slate-700 whitespace-nowrap">

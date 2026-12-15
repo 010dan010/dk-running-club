@@ -4,9 +4,9 @@ import { Calendar, Search } from 'lucide-react';
 import { api } from '../api/client';
 import { EventCard } from '../components/EventCard';
 import { useAuth } from '../context/AuthContext';
-import type { EventCategory, PublicEvent } from '../types';
+import { EVENT_CATEGORIES, type EventCategory, type PublicEvent } from '../types';
 
-const CATEGORIES: Array<'All' | EventCategory> = ['All', 'Road', 'Cross-Country'];
+const CATEGORIES: Array<'All' | EventCategory> = ['All', ...EVENT_CATEGORIES];
 
 export function EventsPage() {
   const { isApproved } = useAuth();
@@ -28,7 +28,7 @@ export function EventsPage() {
   const filteredEvents = useMemo(() => {
     const q = search.trim().toLowerCase();
     return events.filter((e) => {
-      if (category !== 'All' && e.category !== category) return false;
+      if (category !== 'All' && !(e.categories || []).includes(category)) return false;
       if (!q) return true;
       return (
         e.title.toLowerCase().includes(q) ||
@@ -47,7 +47,12 @@ export function EventsPage() {
         setEvents((prev) =>
           prev.map((item) =>
             item.id === evt.id
-              ? { ...item, isRegistered: false, registeredCount: res.registeredCount }
+              ? {
+                  ...item,
+                  isRegistered: false,
+                  registeredCount: res.registeredCount,
+                  attendees: res.attendees ?? item.attendees,
+                }
               : item
           )
         );
@@ -56,7 +61,12 @@ export function EventsPage() {
         setEvents((prev) =>
           prev.map((item) =>
             item.id === evt.id
-              ? { ...item, isRegistered: true, registeredCount: res.registeredCount }
+              ? {
+                  ...item,
+                  isRegistered: true,
+                  registeredCount: res.registeredCount,
+                  attendees: res.attendees ?? item.attendees,
+                }
               : item
           )
         );

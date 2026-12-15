@@ -1,9 +1,22 @@
 import type { HttpRequest, HttpResponseInit } from '@azure/functions';
-import type { EventRosterEntry } from '../types';
+import type { EventAttendeeName, EventRosterEntry } from '../types';
 import { normalizeEmail } from '../lib/auth';
 import { requireAdmin, requireApprovedRunner } from '../lib/guards';
 import { errorResponse, jsonResponse } from '../lib/http';
 import { getStorage } from '../lib/storage';
+
+async function buildAttendees(eventId: string): Promise<EventAttendeeName[]> {
+  const storage = getStorage();
+  const [regs, runners] = await Promise.all([
+    storage.listRegistrationsForEvent(eventId),
+    storage.listRunners(),
+  ]);
+  const runnerMap = new Map(runners.map((r) => [normalizeEmail(r.email), r]));
+  return regs.map((r) => {
+    const p = runnerMap.get(normalizeEmail(r.email));
+    return { firstName: p?.firstName || 'Club', lastName: p?.lastName || 'Runner' };
+  });
+}
 
 export async function registerForEventHandler(request: HttpRequest): Promise<HttpResponseInit> {
   const auth = await requireApprovedRunner(request);
@@ -32,8 +45,9 @@ export async function registerForEventHandler(request: HttpRequest): Promise<Htt
     registeredAt: new Date().toISOString(),
   });
 
+  const attendees = await buildAttendees(eventId);
   return jsonResponse(
-    { registered: true, registration, registeredCount: currentRegs.length + 1 },
+    { registered: true, registration, registeredCount: attendees.length, attendees },
     201
   );
 }
@@ -47,9 +61,9 @@ export async function unregisterFromEventHandler(request: HttpRequest): Promise<
 
   const storage = getStorage();
   await storage.deleteRegistration(eventId, auth.runner.email);
-  const currentRegs = await storage.listRegistrationsForEvent(eventId);
+  const attendees = await buildAttendees(eventId);
 
-  return jsonResponse({ registered: false, registeredCount: currentRegs.length });
+  return jsonResponse({ registered: false, registeredCount: attendees.length, attendees });
 }
 
 export async function listEventRegistrationsHandler(

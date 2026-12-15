@@ -1,8 +1,6 @@
 import { useState } from 'react';
-import { X } from 'lucide-react';
-import type { EventCategory, EventInput, PublicEvent } from '../types';
-
-const CATEGORIES: EventCategory[] = ['Road', 'Cross-Country'];
+import { Check, X } from 'lucide-react';
+import { EVENT_CATEGORIES, type EventCategory, type EventInput, type PublicEvent } from '../types';
 
 interface EventModalProps {
   initial?: PublicEvent | null;
@@ -18,15 +16,28 @@ export function EventModal({ initial, onClose, onSubmit }: EventModalProps) {
   const [location, setLocation] = useState(initial?.location ?? '');
   const [meetingPoint, setMeetingPoint] = useState(initial?.meetingPoint ?? '');
   const [distance, setDistance] = useState(initial?.distance ?? '10K');
-  const [category, setCategory] = useState<EventCategory>(initial?.category ?? 'Road');
+  const [categories, setCategories] = useState<EventCategory[]>(
+    initial?.categories?.length ? initial.categories : ['Open Series']
+  );
+  const [url, setUrl] = useState(initial?.url ?? '');
   const [maxParticipants, setMaxParticipants] = useState(String(initial?.maxParticipants ?? 30));
   const [description, setDescription] = useState(initial?.description ?? '');
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
+  function toggleCategory(cat: EventCategory) {
+    setCategories((prev) =>
+      prev.includes(cat) ? prev.filter((c) => c !== cat) : [...prev, cat]
+    );
+  }
+
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
     setError(null);
+    if (categories.length === 0) {
+      setError('Please select at least one event category.');
+      return;
+    }
     setSaving(true);
     try {
       await onSubmit({
@@ -36,7 +47,8 @@ export function EventModal({ initial, onClose, onSubmit }: EventModalProps) {
         location,
         meetingPoint,
         distance,
-        category,
+        categories,
+        url: url.trim() || undefined,
         description,
         maxParticipants: Math.max(1, Number(maxParticipants) || 30),
       });
@@ -78,8 +90,8 @@ export function EventModal({ initial, onClose, onSubmit }: EventModalProps) {
               required
               value={title}
               onChange={(e) => setTitle(e.target.value)}
-              placeholder="e.g. Saturday Morning Park 10K"
-              className="w-full px-3.5 py-2 rounded-lg border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500"
+              placeholder="e.g. DK 10K Road Race"
+              className="w-full px-3.5 py-2 rounded-lg border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500"
             />
           </div>
 
@@ -91,7 +103,7 @@ export function EventModal({ initial, onClose, onSubmit }: EventModalProps) {
                 required
                 value={date}
                 onChange={(e) => setDate(e.target.value)}
-                className="w-full px-3.5 py-2 rounded-lg border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500"
+                className="w-full px-3.5 py-2 rounded-lg border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500"
               />
             </div>
             <div>
@@ -101,7 +113,7 @@ export function EventModal({ initial, onClose, onSubmit }: EventModalProps) {
                 required
                 value={time}
                 onChange={(e) => setTime(e.target.value)}
-                className="w-full px-3.5 py-2 rounded-lg border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500"
+                className="w-full px-3.5 py-2 rounded-lg border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500"
               />
             </div>
             <div>
@@ -112,25 +124,54 @@ export function EventModal({ initial, onClose, onSubmit }: EventModalProps) {
                 value={distance}
                 onChange={(e) => setDistance(e.target.value)}
                 placeholder="e.g. 5K, 10K, Half"
-                className="w-full px-3.5 py-2 rounded-lg border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500"
+                className="w-full px-3.5 py-2 rounded-lg border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500"
               />
+            </div>
+          </div>
+
+          <div>
+            <label className="block text-sm font-medium text-slate-700 mb-1.5">
+              Event Categories * <span className="text-xs font-normal text-slate-500">(select one or more)</span>
+            </label>
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+              {EVENT_CATEGORIES.map((cat) => {
+                const selected = categories.includes(cat);
+                return (
+                  <button
+                    key={cat}
+                    type="button"
+                    onClick={() => toggleCategory(cat)}
+                    className={`flex items-center justify-between px-3.5 py-2.5 rounded-xl border text-sm font-medium transition text-left cursor-pointer ${
+                      selected
+                        ? 'bg-blue-50 border-blue-600 text-blue-900'
+                        : 'bg-white border-slate-200 text-slate-600 hover:bg-slate-50'
+                    }`}
+                  >
+                    <span>{cat}</span>
+                    <span
+                      className={`w-4 h-4 rounded flex items-center justify-center border ${
+                        selected ? 'bg-blue-600 border-blue-600 text-white' : 'border-slate-300'
+                      }`}
+                    >
+                      {selected && <Check className="w-3 h-3" />}
+                    </span>
+                  </button>
+                );
+              })}
             </div>
           </div>
 
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <div>
-              <label className="block text-sm font-medium text-slate-700 mb-1">Category *</label>
-              <select
-                value={category}
-                onChange={(e) => setCategory(e.target.value as EventCategory)}
-                className="w-full px-3.5 py-2 rounded-lg border border-slate-300 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-emerald-500"
-              >
-                {CATEGORIES.map((c) => (
-                  <option key={c} value={c}>
-                    {c}
-                  </option>
-                ))}
-              </select>
+              <label className="block text-sm font-medium text-slate-700 mb-1">Location *</label>
+              <input
+                type="text"
+                required
+                value={location}
+                onChange={(e) => setLocation(e.target.value)}
+                placeholder="e.g. DK Rugby Club, Wall Heath"
+                className="w-full px-3.5 py-2 rounded-lg border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500"
+              />
             </div>
             <div>
               <label className="block text-sm font-medium text-slate-700 mb-1">
@@ -143,23 +184,12 @@ export function EventModal({ initial, onClose, onSubmit }: EventModalProps) {
                 required
                 value={maxParticipants}
                 onChange={(e) => setMaxParticipants(e.target.value)}
-                className="w-full px-3.5 py-2 rounded-lg border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500"
+                className="w-full px-3.5 py-2 rounded-lg border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500"
               />
             </div>
           </div>
 
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-            <div>
-              <label className="block text-sm font-medium text-slate-700 mb-1">Location *</label>
-              <input
-                type="text"
-                required
-                value={location}
-                onChange={(e) => setLocation(e.target.value)}
-                placeholder="e.g. Richmond Park"
-                className="w-full px-3.5 py-2 rounded-lg border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500"
-              />
-            </div>
             <div>
               <label className="block text-sm font-medium text-slate-700 mb-1">
                 Meeting Point
@@ -168,20 +198,35 @@ export function EventModal({ initial, onClose, onSubmit }: EventModalProps) {
                 type="text"
                 value={meetingPoint}
                 onChange={(e) => setMeetingPoint(e.target.value)}
-                placeholder="e.g. Roehampton Gate Café"
-                className="w-full px-3.5 py-2 rounded-lg border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500"
+                placeholder="e.g. Clubhouse Car Park"
+                className="w-full px-3.5 py-2 rounded-lg border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500"
+              />
+            </div>
+            <div>
+              <label className="block text-sm font-medium text-slate-700 mb-1">
+                Event / Entry URL (optional)
+              </label>
+              <input
+                type="text"
+                value={url}
+                onChange={(e) => setUrl(e.target.value)}
+                placeholder="https://example.com/race-info"
+                className="w-full px-3.5 py-2 rounded-lg border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500"
               />
             </div>
           </div>
 
           <div>
-            <label className="block text-sm font-medium text-slate-700 mb-1">Description</label>
+            <label className="block text-sm font-medium text-slate-700 mb-1">
+              Details / Description{' '}
+              <span className="text-xs font-normal text-slate-500">(URLs typed here are clickable)</span>
+            </label>
             <textarea
               rows={3}
               value={description}
               onChange={(e) => setDescription(e.target.value)}
-              placeholder="Pace groups, terrain notes, kit recommendations..."
-              className="w-full px-3.5 py-2 rounded-lg border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500"
+              placeholder="Pace groups, terrain notes, race entry links..."
+              className="w-full px-3.5 py-2 rounded-lg border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500"
             />
           </div>
 
@@ -196,7 +241,7 @@ export function EventModal({ initial, onClose, onSubmit }: EventModalProps) {
             <button
               type="submit"
               disabled={saving}
-              className="px-5 py-2 rounded-lg text-sm font-semibold bg-emerald-600 text-white hover:bg-emerald-700 disabled:opacity-50 cursor-pointer"
+              className="px-5 py-2 rounded-lg text-sm font-semibold bg-blue-700 text-white hover:bg-blue-800 disabled:opacity-50 cursor-pointer"
             >
               {saving ? 'Saving...' : initial ? 'Save Changes' : 'Create Event'}
             </button>

@@ -38,7 +38,12 @@ export function LandingPage() {
         setEvents((prev) =>
           prev.map((item) =>
             item.id === evt.id
-              ? { ...item, isRegistered: false, registeredCount: res.registeredCount }
+              ? {
+                  ...item,
+                  isRegistered: false,
+                  registeredCount: res.registeredCount,
+                  attendees: res.attendees ?? item.attendees,
+                }
               : item
           )
         );
@@ -47,7 +52,12 @@ export function LandingPage() {
         setEvents((prev) =>
           prev.map((item) =>
             item.id === evt.id
-              ? { ...item, isRegistered: true, registeredCount: res.registeredCount }
+              ? {
+                  ...item,
+                  isRegistered: true,
+                  registeredCount: res.registeredCount,
+                  attendees: res.attendees ?? item.attendees,
+                }
               : item
           )
         );

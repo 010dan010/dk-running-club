@@ -6,20 +6,56 @@ import {
   Mail,
   MapPin,
   PartyPopper,
+  UserRound,
   Users,
 } from 'lucide-react';
 
-const COMMITTEE = [
-  { name: 'Jan Burbie', role: 'Chair' },
-  { name: 'Jane Sommerville', role: 'Membership Secretary' },
-  { name: 'Pamela Edwards', role: 'Treasurer' },
-  { name: 'Michelle Marney', role: 'Secretary & Welfare Officer' },
-  { name: 'Sue Payton', role: 'Female Club Rep' },
-  { name: 'Vicky Williams', role: 'Female Club Rep & Media Officer' },
-  { name: 'Rob Langford', role: 'Male Cross Country Team Manager' },
-  { name: 'Jane Campbell', role: 'DK10K Race Director' },
+interface CommitteeMember {
+  name: string;
+  role: string;
+  photo?: string;
+}
+
+const COMMITTEE: CommitteeMember[] = [
+  { name: 'Jan Burbie', role: 'Chair', photo: '/images/committee/jan-burbie.jpg' },
+  {
+    name: 'Jane Sommerville',
+    role: 'Membership Secretary',
+    photo: '/images/committee/jane-sommerville.jpg',
+  },
+  { name: 'Pamela Edwards', role: 'Treasurer', photo: '/images/committee/pamela-edwards.jpg' },
+  {
+    name: 'Michelle Marney',
+    role: 'Secretary & Welfare Officer',
+    photo: '/images/committee/michelle-marney.jpg',
+  },
+  { name: 'Sue Payton', role: 'Female Club Rep', photo: '/images/committee/sue-payton.jpg' },
+  {
+    name: 'Vicky Williams',
+    role: 'Female Club Rep & Media Officer',
+    photo: '/images/committee/vicky-williams.jpg',
+  },
+  {
+    name: 'Rob Langford',
+    role: 'Male Cross Country Team Manager',
+    photo: '/images/committee/rob-langford.jpg',
+  },
+  {
+    name: 'Jane Campbell',
+    role: 'DK10K Race Director',
+    photo: '/images/committee/jane-campbell.jpg',
+  },
   { name: 'Position Vacant', role: 'Kit Manager' },
   { name: 'Position Vacant', role: 'Female Cross Country Team Manager' },
+];
+
+const SOCIAL_PHOTOS = [
+  { src: '/images/socials/social-1.jpg', alt: 'DK Running Club social evening' },
+  { src: '/images/socials/social-2.jpg', alt: 'DK Running Club fancy dress group run' },
+  { src: '/images/socials/social-3.jpg', alt: 'DK Running Club members celebrating together' },
+  { src: '/images/socials/social-4.jpg', alt: 'DK Running Club clubhouse social' },
+  { src: '/images/socials/social-5.jpg', alt: 'DK Running Club away day and social' },
+  { src: '/images/socials/social-6.jpg', alt: 'DK Running Club awards and community event' },
 ];
 
 export function ClubPage() {
@@ -48,9 +84,9 @@ export function ClubPage() {
         </div>
       </div>
 
-      {/* Socials */}
-      <section className="bg-white rounded-3xl border border-slate-200 p-8 shadow-xs">
-        <div className="flex items-center gap-3 mb-4">
+      {/* Socials + Photo Gallery */}
+      <section className="bg-white rounded-3xl border border-slate-200 p-8 shadow-xs space-y-6">
+        <div className="flex items-center gap-3">
           <div className="w-10 h-10 rounded-xl bg-indigo-50 text-indigo-700 flex items-center justify-center">
             <PartyPopper className="w-5 h-5" />
           </div>
@@ -69,11 +105,29 @@ export function ClubPage() {
             canoeing away days, and the legendary cob run to the Anchor!
           </p>
         </div>
+
+        <div className="grid grid-cols-2 md:grid-cols-3 gap-4 pt-2">
+          {SOCIAL_PHOTOS.map((photo) => (
+            <div
+              key={photo.src}
+              className="aspect-[4/3] rounded-2xl overflow-hidden bg-slate-100 border border-slate-200/80 shadow-xs"
+            >
+              <img
+                src={photo.src}
+                alt={photo.alt}
+                loading="lazy"
+                className="w-full h-full object-cover hover:scale-105 transition duration-300"
+              />
+            </div>
+          ))}
+        </div>
       </section>
 
       {/* Membership Benefits */}
       <section>
-        <h2 className="text-2xl font-extrabold text-slate-900 mb-6">Membership Benefits &amp; Perks</h2>
+        <h2 className="text-2xl font-extrabold text-slate-900 mb-6">
+          Membership Benefits &amp; Perks
+        </h2>
         <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
           <div className="bg-white rounded-2xl border border-slate-200 p-6 shadow-xs">
             <div className="w-10 h-10 rounded-xl bg-blue-50 text-blue-700 flex items-center justify-center mb-4">
@@ -125,24 +179,40 @@ export function ClubPage() {
           Run by Volunteers
         </div>
         <h2 className="text-2xl font-extrabold text-slate-900 mb-6">Meet the Committee</h2>
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-4">
+        <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-5">
           {COMMITTEE.map((member) => {
-            const vacant = member.name === 'Position Vacant';
+            const vacant = !member.photo;
             return (
               <div
                 key={`${member.role}-${member.name}`}
-                className={`rounded-2xl border p-4 ${
+                className={`rounded-2xl border overflow-hidden flex flex-col ${
                   vacant
                     ? 'bg-slate-50 border-dashed border-slate-300'
                     : 'bg-white border-slate-200 shadow-xs'
                 }`}
               >
-                <div
-                  className={`font-bold text-sm ${vacant ? 'text-slate-500 italic' : 'text-slate-900'}`}
-                >
-                  {member.name}
+                <div className="aspect-square w-full bg-slate-100 overflow-hidden flex items-center justify-center">
+                  {member.photo ? (
+                    <img
+                      src={member.photo}
+                      alt={`${member.name} — ${member.role}`}
+                      loading="lazy"
+                      className="w-full h-full object-cover"
+                    />
+                  ) : (
+                    <UserRound className="w-12 h-12 text-slate-300" />
+                  )}
                 </div>
-                <div className="text-xs text-blue-700 font-medium mt-1">{member.role}</div>
+                <div className="p-3.5 text-center flex-1 flex flex-col justify-center">
+                  <div
+                    className={`font-bold text-sm ${
+                      vacant ? 'text-slate-500 italic' : 'text-slate-900'
+                    }`}
+                  >
+                    {member.name}
+                  </div>
+                  <div className="text-xs text-blue-700 font-medium mt-0.5">{member.role}</div>
+                </div>
               </div>
             );
           })}
