@@ -99,6 +99,7 @@ class AzureTableStorageRepository implements StorageRepository {
         status: (entity.status as RunnerProfile['status']) || 'pending',
         role: (entity.role as RunnerProfile['role']) || 'member',
         notes: entity.notes ? String(entity.notes) : undefined,
+        lastVisitedAt: entity.lastVisitedAt ? String(entity.lastVisitedAt) : undefined,
         createdAt: String(entity.createdAt || ''),
         updatedAt: String(entity.updatedAt || ''),
       };
@@ -123,6 +124,7 @@ class AzureTableStorageRepository implements StorageRepository {
         status: (entity.status as RunnerProfile['status']) || 'pending',
         role: (entity.role as RunnerProfile['role']) || 'member',
         notes: entity.notes ? String(entity.notes) : undefined,
+        lastVisitedAt: entity.lastVisitedAt ? String(entity.lastVisitedAt) : undefined,
         createdAt: String(entity.createdAt || ''),
         updatedAt: String(entity.updatedAt || ''),
       });
@@ -148,6 +150,7 @@ class AzureTableStorageRepository implements StorageRepository {
         status: normalized.status,
         role: normalized.role,
         notes: normalized.notes || '',
+        lastVisitedAt: normalized.lastVisitedAt || '',
         createdAt: normalized.createdAt,
         updatedAt: normalized.updatedAt,
       },

@@ -16,6 +16,7 @@ export async function listMembersHandler(request: HttpRequest): Promise<HttpResp
 interface MemberActionBody {
   email?: string;
   role?: RunnerRole;
+  access?: 'inactive' | 'active' | 'admin';
 }
 
 export async function admitMemberHandler(request: HttpRequest): Promise<HttpResponseInit> {
@@ -91,6 +92,39 @@ export async function setMemberRoleHandler(request: HttpRequest): Promise<HttpRe
   const updated = await storage.upsertRunner({
     ...runner,
     role,
+    updatedAt: new Date().toISOString(),
+  });
+
+  return jsonResponse({ member: updated });
+}
+
+export async function setMemberAccessHandler(request: HttpRequest): Promise<HttpResponseInit> {
+  const auth = await requireAdmin(request);
+  if ('error' in auth) return auth.error;
+
+  const body = await readJsonBody<MemberActionBody>(request);
+  const email = body?.email ? normalizeEmail(body.email) : '';
+  const access = body?.access;
+
+  if (!email || (access !== 'inactive' && access !== 'active' && access !== 'admin')) {
+    return errorResponse('Valid email and access ("inactive", "active", or "admin") are required.', 400);
+  }
+
+  if (email === auth.runner.email && access !== 'admin') {
+    return errorResponse('You cannot deactivate or remove admin rights from your own account.', 400);
+  }
+
+  const storage = getStorage();
+  const runner = await storage.getRunner(email);
+  if (!runner) return errorResponse('Runner not found.', 404);
+
+  const nextStatus = access === 'inactive' ? 'inactive' : 'approved';
+  const nextRole: RunnerRole = access === 'admin' ? 'admin' : 'member';
+
+  const updated = await storage.upsertRunner({
+    ...runner,
+    status: nextStatus,
+    role: nextRole,
     updatedAt: new Date().toISOString(),
   });
 

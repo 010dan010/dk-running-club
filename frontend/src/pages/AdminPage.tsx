@@ -63,7 +63,32 @@ export function AdminPage() {
   }
 
   const pendingMembers = members.filter((m) => m.status === 'pending');
-  const nonPendingMembers = members.filter((m) => m.status !== 'pending');
+
+  function formatLastVisited(iso?: string): string {
+    if (!iso) return 'Never';
+    const d = new Date(iso);
+    if (Number.isNaN(d.getTime())) return 'Never';
+    return d.toLocaleString('en-GB', {
+      day: 'numeric',
+      month: 'short',
+      year: 'numeric',
+      hour: '2-digit',
+      minute: '2-digit',
+    });
+  }
+
+  async function handleSetAccess(email: string, access: 'inactive' | 'active' | 'admin') {
+    setBusyKey(`access-${email}`);
+    setError(null);
+    try {
+      const res = await api.setMemberAccess(email, access);
+      setMembers((prev) => prev.map((m) => (m.email === email ? res.member : m)));
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'Failed to update member status.');
+    } finally {
+      setBusyKey(null);
+    }
+  }
 
   async function handleAdmit(email: string) {
     setBusyKey(`admit-${email}`);
@@ -84,19 +109,6 @@ export function AdminPage() {
       setMembers((prev) => prev.map((m) => (m.email === email ? res.member : m)));
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Failed to decline runner.');
-    } finally {
-      setBusyKey(null);
-    }
-  }
-
-  async function handleToggleRole(member: RunnerProfile) {
-    const nextRole = member.role === 'admin' ? 'member' : 'admin';
-    setBusyKey(`role-${member.email}`);
-    try {
-      const res = await api.setMemberRole(member.email, nextRole);
-      setMembers((prev) => prev.map((m) => (m.email === member.email ? res.member : m)));
-    } catch (err) {
-      setError(err instanceof Error ? err.message : 'Failed to update role.');
     } finally {
       setBusyKey(null);
     }
@@ -243,7 +255,7 @@ export function AdminPage() {
           }`}
         >
           <Users className="w-4 h-4" />
-          Club Members ({nonPendingMembers.length})
+          Club Members ({members.length})
         </button>
       </div>
 
@@ -396,80 +408,105 @@ export function AdminPage() {
                   <th className="py-3.5 px-5">Runner</th>
                   <th className="py-3.5 px-5">UKA #</th>
                   <th className="py-3.5 px-5">Phone</th>
+                  <th className="py-3.5 px-5">Last Visited</th>
                   <th className="py-3.5 px-5">Status</th>
-                  <th className="py-3.5 px-5">Role</th>
-                  <th className="py-3.5 px-5 text-right">Actions</th>
+                  <th className="py-3.5 px-5 text-right">Access Level</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-slate-100 text-sm">
-                {nonPendingMembers.map((m) => {
+                {members.map((m) => {
                   const isSelf = m.email === profile?.email;
+                  const currentLevel: 'inactive' | 'active' | 'admin' | 'other' =
+                    m.status === 'approved'
+                      ? m.role === 'admin'
+                        ? 'admin'
+                        : 'active'
+                      : m.status === 'inactive'
+                        ? 'inactive'
+                        : 'other';
+
+                  const badge =
+                    m.status === 'approved' && m.role === 'admin'
+                      ? { label: 'Admin', cls: 'bg-blue-100 text-blue-800' }
+                      : m.status === 'approved'
+                        ? { label: 'Active', cls: 'bg-emerald-100 text-emerald-800' }
+                        : m.status === 'inactive'
+                          ? { label: 'Inactive', cls: 'bg-slate-200 text-slate-700' }
+                          : m.status === 'pending'
+                            ? { label: 'Pending', cls: 'bg-amber-100 text-amber-800' }
+                            : { label: 'Declined', cls: 'bg-rose-100 text-rose-700' };
+
                   return (
                     <tr key={m.email} className="hover:bg-slate-50/60">
                       <td className="py-4 px-5">
                         <div className="font-bold text-slate-900">
                           {m.firstName} {m.lastName}
+                          {isSelf && (
+                            <span className="ml-2 text-[11px] font-medium text-slate-400">
+                              (You)
+                            </span>
+                          )}
                         </div>
                         <div className="text-xs text-slate-500">{m.email}</div>
                       </td>
                       <td className="py-4 px-5 font-mono text-xs text-slate-700">
                         {m.ukaNumber || '—'}
                       </td>
-                      <td className="py-4 px-5 text-slate-600">{m.phone || '—'}</td>
+                      <td className="py-4 px-5 text-slate-600 whitespace-nowrap">
+                        {m.phone || '—'}
+                      </td>
+                      <td className="py-4 px-5 text-xs text-slate-600 whitespace-nowrap">
+                        {formatLastVisited(m.lastVisitedAt)}
+                      </td>
                       <td className="py-4 px-5">
                         <span
-                          className={`px-2.5 py-0.5 rounded-full text-xs font-semibold ${
-                            m.status === 'approved'
-                              ? 'bg-emerald-100 text-emerald-800'
-                              : 'bg-rose-100 text-rose-700'
-                          }`}
+                          className={`px-2.5 py-0.5 rounded-full text-xs font-semibold ${badge.cls}`}
                         >
-                          {m.status === 'approved' ? 'Approved' : 'Declined'}
+                          {badge.label}
                         </span>
                       </td>
-                      <td className="py-4 px-5">
-                        <span className="text-xs font-semibold uppercase tracking-wide text-slate-600">
-                          {m.role}
-                        </span>
-                      </td>
-                      <td className="py-4 px-5 text-right whitespace-nowrap space-x-2">
-                        {m.status === 'approved' ? (
-                          <>
-                            {!isSelf && (
-                              <button
-                                type="button"
-                                disabled={busyKey === `role-${m.email}`}
-                                onClick={() => void handleToggleRole(m)}
-                                className="px-3 py-1.5 rounded-lg text-xs font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200 cursor-pointer"
-                              >
-                                {m.role === 'admin' ? 'Remove Admin' : 'Make Admin'}
-                              </button>
-                            )}
-                            {!isSelf && (
-                              <button
-                                type="button"
-                                disabled={busyKey === `decline-${m.email}`}
-                                onClick={() => void handleDecline(m.email)}
-                                className="px-3 py-1.5 rounded-lg text-xs font-semibold bg-rose-50 text-rose-700 hover:bg-rose-100 cursor-pointer"
-                              >
-                                Revoke
-                              </button>
-                            )}
-                          </>
+                      <td className="py-4 px-5 text-right whitespace-nowrap">
+                        {isSelf ? (
+                          <span className="text-xs text-slate-400 font-medium">Admin (Locked)</span>
                         ) : (
-                          <button
-                            type="button"
-                            disabled={busyKey === `admit-${m.email}`}
-                            onClick={() => void handleAdmit(m.email)}
-                            className="px-3 py-1.5 rounded-lg text-xs font-semibold bg-emerald-600 text-white hover:bg-emerald-700 cursor-pointer"
-                          >
-                            Re-Admit
-                          </button>
+                          <div className="inline-flex rounded-lg border border-slate-200 bg-slate-50 p-0.5">
+                            {(
+                              [
+                                { id: 'inactive', label: 'Inactive', activeCls: 'bg-slate-700 text-white' },
+                                { id: 'active', label: 'Active', activeCls: 'bg-emerald-600 text-white' },
+                                { id: 'admin', label: 'Admin', activeCls: 'bg-blue-700 text-white' },
+                              ] as const
+                            ).map((opt) => {
+                              const selected = currentLevel === opt.id;
+                              return (
+                                <button
+                                  key={opt.id}
+                                  type="button"
+                                  disabled={busyKey === `access-${m.email}`}
+                                  onClick={() => void handleSetAccess(m.email, opt.id)}
+                                  className={`px-2.5 py-1 rounded-md text-xs font-semibold transition cursor-pointer disabled:opacity-50 ${
+                                    selected
+                                      ? `${opt.activeCls} shadow-xs`
+                                      : 'text-slate-600 hover:text-slate-900'
+                                  }`}
+                                >
+                                  {opt.label}
+                                </button>
+                              );
+                            })}
+                          </div>
                         )}
                       </td>
                     </tr>
                   );
                 })}
+                {members.length === 0 && (
+                  <tr>
+                    <td colSpan={6} className="py-10 text-center text-slate-500">
+                      No members found yet.
+                    </td>
+                  </tr>
+                )}
               </tbody>
             </table>
           </div>

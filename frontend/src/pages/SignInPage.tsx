@@ -124,6 +124,36 @@ export function SignInPage() {
     );
   }
 
+  // Case 1b: Signed in with Microsoft, but marked Inactive by an Admin
+  if (authenticated && profile?.status === 'inactive') {
+    return (
+      <div className="max-w-xl mx-auto px-4 py-16">
+        <div className="bg-white rounded-3xl border border-slate-200 shadow-sm p-8 text-center">
+          <div className="w-14 h-14 rounded-2xl bg-slate-100 text-slate-600 flex items-center justify-center mx-auto mb-5">
+            <XCircle className="w-7 h-7" />
+          </div>
+          <h1 className="text-2xl font-extrabold text-slate-900 mb-2">Membership Inactive</h1>
+          <p className="text-slate-600 text-sm leading-relaxed mb-6">
+            Your DK Running Club account (<span className="font-mono text-slate-800">{profile.email}</span>) is currently marked{' '}
+            <strong>Inactive</strong> and cannot access the member portal. Please contact a club
+            admin or email{' '}
+            <a href="mailto:dkrunning@mail.com" className="text-blue-700 underline">
+              dkrunning@mail.com
+            </a>{' '}
+            to reactivate your membership.
+          </p>
+          <button
+            type="button"
+            onClick={signOut}
+            className="px-5 py-2.5 rounded-xl text-sm font-semibold bg-slate-900 text-white hover:bg-slate-800 cursor-pointer"
+          >
+            Sign Out
+          </button>
+        </div>
+      </div>
+    );
+  }
+
   // Case 2: Signed in with Microsoft, but not yet onboarded (no profile) or previously declined
   if (authenticated && (!profile || profile.status === 'declined')) {
     return (

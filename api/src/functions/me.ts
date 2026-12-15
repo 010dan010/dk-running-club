@@ -9,7 +9,20 @@ export async function getMeHandler(request: HttpRequest): Promise<HttpResponseIn
   if (!principal) {
     return jsonResponse({ authenticated: false, principal: null, profile: null });
   }
-  const profile = await ensureRunnerForPrincipal(principal);
+  let profile = await ensureRunnerForPrincipal(principal);
+
+  // Record lastVisitedAt when an approved/known member visits the site (throttled to every 5 mins)
+  if (profile && profile.status === 'approved') {
+    const now = Date.now();
+    const prev = profile.lastVisitedAt ? Date.parse(profile.lastVisitedAt) : 0;
+    if (!prev || Number.isNaN(prev) || now - prev > 5 * 60 * 1000) {
+      profile = await getStorage().upsertRunner({
+        ...profile,
+        lastVisitedAt: new Date(now).toISOString(),
+      });
+    }
+  }
+
   return jsonResponse({
     authenticated: true,
     principal: {

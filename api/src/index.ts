@@ -16,6 +16,7 @@ import {
   admitMemberHandler,
   declineMemberHandler,
   listMembersHandler,
+  setMemberAccessHandler,
   setMemberRoleHandler,
 } from './functions/adminMembers';
 
@@ -103,4 +104,11 @@ app.http('adminMemberRole', {
   authLevel: 'anonymous',
   route: 'members/role',
   handler: setMemberRoleHandler,
+});
+
+app.http('adminMemberAccess', {
+  methods: ['POST'],
+  authLevel: 'anonymous',
+  route: 'members/access',
+  handler: setMemberAccessHandler,
 });

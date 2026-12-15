@@ -1,4 +1,4 @@
-export type RunnerStatus = 'pending' | 'approved' | 'declined';
+export type RunnerStatus = 'pending' | 'approved' | 'declined' | 'inactive';
 export type RunnerRole = 'member' | 'admin';
 export type EventCategory =
   | 'Cross-Country/Road Relay'
@@ -22,6 +22,7 @@ export interface RunnerProfile {
   status: RunnerStatus;
   role: RunnerRole;
   notes?: string;
+  lastVisitedAt?: string;
   createdAt: string;
   updatedAt: string;
 }

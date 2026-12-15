@@ -100,9 +100,11 @@ export function Navbar() {
                       ? 'Club Admin'
                       : isApproved
                         ? 'Club Member'
-                        : profile?.status === 'pending'
-                          ? 'Access Pending'
-                          : 'Not Onboarded'}
+                        : profile?.status === 'inactive'
+                          ? 'Inactive'
+                          : profile?.status === 'pending'
+                            ? 'Access Pending'
+                            : 'Not Onboarded'}
                   </div>
                 </div>
                 {!isApproved && (

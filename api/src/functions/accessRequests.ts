@@ -48,6 +48,12 @@ export async function submitAccessRequestHandler(
       409
     );
   }
+  if (existing && existing.status === 'inactive') {
+    return errorResponse(
+      'This membership is currently marked Inactive. Please contact a DK Running Club admin to reactivate your account.',
+      403
+    );
+  }
 
   const now = new Date().toISOString();
   const profile = await storage.upsertRunner({

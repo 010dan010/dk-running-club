@@ -149,4 +149,10 @@ export const api = {
       method: 'POST',
       body: JSON.stringify({ email, role }),
     }),
+
+  setMemberAccess: (email: string, access: 'inactive' | 'active' | 'admin') =>
+    apiFetch<{ member: RunnerProfile }>('/api/members/access', {
+      method: 'POST',
+      body: JSON.stringify({ email, access }),
+    }),
 };

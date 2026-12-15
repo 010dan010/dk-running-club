@@ -21,6 +21,7 @@ import {
   admitMemberHandler,
   declineMemberHandler,
   listMembersHandler,
+  setMemberAccessHandler,
   setMemberRoleHandler,
 } from './functions/adminMembers';
 
@@ -97,6 +98,12 @@ const routes: RouteDef[] = [
     pattern: /^\/api\/members\/role$/,
     paramNames: [],
     handler: setMemberRoleHandler,
+  },
+  {
+    method: 'POST',
+    pattern: /^\/api\/members\/access$/,
+    paramNames: [],
+    handler: setMemberAccessHandler,
   },
 ];
 
