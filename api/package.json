@@ -1,0 +1,22 @@
+{
+  "name": "running-club-api",
+  "version": "1.0.0",
+  "description": "Azure Functions v4 API for the Running Club app",
+  "main": "dist/index.js",
+  "scripts": {
+    "build": "tsc",
+    "typecheck": "tsc --noEmit",
+    "watch": "tsc -w",
+    "dev": "tsx watch src/devServer.ts",
+    "start": "func start"
+  },
+  "dependencies": {
+    "@azure/data-tables": "^13.3.1",
+    "@azure/functions": "^4.6.0"
+  },
+  "devDependencies": {
+    "@types/node": "^22.10.2",
+    "tsx": "^4.19.2",
+    "typescript": "^5.7.2"
+  }
+}

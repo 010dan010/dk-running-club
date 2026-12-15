@@ -1,0 +1,15 @@
+{
+  "name": "dk-running-club",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Dudley Kingswinford Running Club (dkrun.club) web app on Azure Static Web Apps, Azure Functions, and Azure Table Storage",
+  "scripts": {
+    "install:all": "npm install --prefix frontend && npm install --prefix api",
+    "dev": "npx concurrently -n API,WEB -c cyan,green \"npm run dev --prefix api\" \"npm run dev --prefix frontend\"",
+    "build": "npm run build --prefix api && npm run build --prefix frontend",
+    "typecheck": "npm run typecheck --prefix api && npm run typecheck --prefix frontend"
+  },
+  "devDependencies": {
+    "concurrently": "^9.1.2"
+  }
+}
